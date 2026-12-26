@@ -47,7 +47,7 @@ To use accounts on your machine, put the test branch's address in `.env.local`, 
 VITE_NEON_DATABASE_URL=https://ep-long-paper-bmpwkvdd.c-18.us-east-1.aws.neon.tech/neondb
 ```
 
-The app reaches Neon Auth through its own `/neon-auth` address. Without that, Safari blocks the sign-in cookie and people are signed out whenever the page reloads. `vercel.json` forwards it to the `main` branch on the live site, and the dev server does the same for whichever address you set.
+The app reaches Neon Auth through its own `/neon-auth` address. Without that, Safari blocks the sign-in cookie and people are signed out whenever the page reloads. On Vercel, `api/neon-auth.ts` forwards it to Neon, and the dev server does the same locally. Both use `VITE_NEON_DATABASE_URL`.
 
 ### Set up a new Neon project
 
@@ -56,9 +56,9 @@ The app reaches Neon Auth through its own `/neon-auth` address. Without that, Sa
 3. **Turn off password sign-in, Google and organizations.** Neon turns on password sign-up without checking the email, so a stranger could register someone else's address and later share their account.
 4. Run `db/migrations/0001_init.sql`, then refresh the Data API's schema cache.
 5. Add the site's address to Auth's trusted domains. Turn off localhost on the live branch.
-6. Update `VITE_NEON_DATABASE_URL` and the address in `vercel.json`.
+6. Update `VITE_NEON_DATABASE_URL`.
 7. Before launch, add your own email sender in Auth. Neon's shared one is rate-limited and meant for testing.
 
 ## Deploy
 
-`npm run build` writes a static site to `dist`. On Vercel, `vercel.json` covers the routing. Any other host must send unknown paths to `index.html` and forward `/neon-auth` to Neon Auth. Set `VITE_NEON_DATABASE_URL` to the `main` branch's address, and `VITE_SITE_URL` to the live address so link previews show the image.
+`npm run build` writes a static site to `dist`. On Vercel, `vercel.json` and `api/neon-auth.ts` cover the routing. Any other host must send unknown paths to `index.html` and forward `/neon-auth` to Neon Auth without an `x-forwarded-host` header, which Neon refuses. Set `VITE_NEON_DATABASE_URL` to the `main` branch's address, and `VITE_SITE_URL` to the live address so link previews show the image.

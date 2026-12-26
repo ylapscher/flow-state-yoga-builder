@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-/** Same job as the /neon-auth rewrite in vercel.json, for local development. */
+/** Same job as api/neon-auth.ts, for local development. */
 function authProxy(databaseUrl: string | undefined) {
   if (!databaseUrl) return undefined;
   const { hostname, pathname } = new URL(databaseUrl);
