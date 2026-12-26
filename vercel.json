@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/neon-auth/:path*",
+      "destination": "https://ep-small-darkness-bmykq5s6.neonauth.c-18.us-east-1.aws.neon.tech/neondb/auth/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
