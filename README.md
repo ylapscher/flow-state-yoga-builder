@@ -37,24 +37,28 @@ npm run build        # also checks types
 
 The browser tests use a stand-in for Neon (`tests/e2e/fakeNeon.ts`), so they never send email or touch real data.
 
-## Turn on accounts
+## Accounts
 
-Accounts use [Neon](https://neon.com): Postgres, the Data API and Neon Auth.
+Accounts use [Neon](https://neon.com): Postgres, the Data API and Neon Auth. The live project is `yoga-flow`. Its `main` branch holds real data, and its `test` branch is for testing.
 
-1. Create a Neon project. Turn on Auth and the Data API, with Neon Auth as the Data API's sign-in provider.
-2. Run `db/migrations/0001_init.sql` on the database, then refresh the Data API's schema cache.
-3. In Auth, turn on the magic link plugin, allow sign-up, and set links to last 15 minutes. That is the time the app tells people.
-4. Add your site's address to Auth's trusted domains.
-5. Set `VITE_NEON_DATABASE_URL` to the database address **without a username or password**, for example `https://ep-name-123.us-east-2.aws.neon.tech/neondb`. It ends up in the browser, so it must not hold a secret. Use `.env.local` on your machine and your host's settings for the live site.
-6. Send `/neon-auth` to Neon from your own address. On Vercel, put this in `vercel.json` **before** the existing rewrite:
+To use accounts on your machine, put the test branch's address in `.env.local`, **without a username or password**. It ends up in the browser, so it must not hold a secret.
 
-   ```json
-   { "source": "/neon-auth/:path*", "destination": "https://ep-name-123.neonauth.us-east-2.aws.neon.tech/neondb/auth/:path*" }
-   ```
+```sh
+VITE_NEON_DATABASE_URL=https://ep-long-paper-bmpwkvdd.c-18.us-east-1.aws.neon.tech/neondb
+```
 
-   Without it, Safari blocks the sign-in cookie and people are signed out whenever the page reloads. The dev server does this by itself.
+The app reaches Neon Auth through its own `/neon-auth` address. Without that, Safari blocks the sign-in cookie and people are signed out whenever the page reloads. `vercel.json` forwards it to the `main` branch on the live site, and the dev server does the same for whichever address you set.
+
+### Set up a new Neon project
+
+1. Create the project. Turn on Auth and the Data API, with Neon Auth as the Data API's sign-in provider. Leave out the option that grants access to all public tables.
+2. In Auth, turn on magic link, allow sign-up, and set links to last 15 minutes. That is the time the app tells people.
+3. **Turn off password sign-in, Google and organizations.** Neon turns on password sign-up without checking the email, so a stranger could register someone else's address and later share their account.
+4. Run `db/migrations/0001_init.sql`, then refresh the Data API's schema cache.
+5. Add the site's address to Auth's trusted domains. Turn off localhost on the live branch.
+6. Update `VITE_NEON_DATABASE_URL` and the address in `vercel.json`.
 7. Before launch, add your own email sender in Auth. Neon's shared one is rate-limited and meant for testing.
 
 ## Deploy
 
-`npm run build` writes a static site to `dist`. The host must send unknown paths to `index.html` and support the rewrite above. `vercel.json` covers the first part on Vercel. Set `VITE_SITE_URL` to the live address so link previews show the image.
+`npm run build` writes a static site to `dist`. On Vercel, `vercel.json` covers the routing. Any other host must send unknown paths to `index.html` and forward `/neon-auth` to Neon Auth. Set `VITE_NEON_DATABASE_URL` to the `main` branch's address, and `VITE_SITE_URL` to the live address so link previews show the image.
