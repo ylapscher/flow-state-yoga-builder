@@ -1,7 +1,7 @@
 import { createClient } from "@neon/neon-js";
 
 /**
- * Auth goes through this app's own address (see vite.config.ts and vercel.json)
+ * Auth goes through this app's own address (see api/neon-auth.ts and vite.config.ts)
  * so the sign-in cookie is first-party. Safari blocks it otherwise, and people
  * would be signed out on every reload.
  */

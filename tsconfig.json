@@ -15,5 +15,5 @@
     "types": ["node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tests", "*.config.ts"]
+  "include": ["api", "src", "tests", "*.config.ts"]
 }
